@@ -1,10 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: postgres-service
+  name: safronov-postgres-service
+  labels:
+    app: safronov-postgres
 spec:
+  type: ClusterIP
   selector:
-    app: postgres
+    app: safronov-postgres
   ports:
-    - port: 5432
+    - name: postgres
+      port: 5432
       targetPort: 5432

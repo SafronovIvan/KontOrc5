@@ -1,26 +1,39 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: app-deployment
+  name: safronov-app-deployment
+  labels:
+    app: safronov-app
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: assist-py
+      app: safronov-app
   template:
     metadata:
       labels:
-        app: assist-py
+        app: safronov-app
     spec:
       containers:
         - name: app
           image: assist-py:latest
-          imagePullPolicy: Never  # <-- ДОБАВИТЬ ЭТУ СТРОКУ
+          imagePullPolicy: Never
           ports:
             - containerPort: 8080
           envFrom:
             - configMapRef:
-                name: app-configmap
+                name: safronov-app-configmap
             - secretRef:
-                name: app-secret
-          # ... остальная часть файла без изменений
+                name: safronov-app-secret
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20

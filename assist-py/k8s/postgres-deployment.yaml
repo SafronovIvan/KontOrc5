@@ -1,33 +1,60 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: postgres-deployment
+  name: safronov-postgres-deployment
+  labels:
+    app: safronov-postgres
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: postgres
+      app: safronov-postgres
   template:
     metadata:
       labels:
-        app: postgres
+        app: safronov-postgres
     spec:
       containers:
         - name: postgres
           image: postgres:16-alpine
-          env:
-            - name: POSTGRES_USER
-              value: "user_80"
-            - name: POSTGRES_PASSWORD
-              value: "pgpass_80"
-            - name: POSTGRES_DB
-              value: "safronov80"
           ports:
             - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: safronov-app-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: safronov-app-secret
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: safronov-app-secret
+                  key: POSTGRES_DB
           volumeMounts:
-            - mountPath: /var/lib/postgresql/data
-              name: pgdata
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            initialDelaySeconds: 15
+            periodSeconds: 20
       volumes:
         - name: pgdata
           persistentVolumeClaim:
-            claimName: postgres-pvc
+            claimName: safronov-postgres-pvc

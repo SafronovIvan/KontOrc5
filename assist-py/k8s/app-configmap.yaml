@@ -1,9 +1,11 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: app-configmap
+  name: safronov-app-configmap
+  labels:
+    app: safronov-app
 data:
   APP_OWNER: "safronov"
   APP_PORT: "8080"
   CACHE_TTL: "120"
-  REDIS_URL: "redis://redis-service:6379/0"
+  REDIS_URL: "redis://safronov-redis-service:6379/0"

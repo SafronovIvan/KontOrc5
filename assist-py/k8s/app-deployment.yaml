@@ -5,7 +5,7 @@ metadata:
   labels:
     app: safronov-app
 spec:
-  replicas: 1
+  replicas: 4
   selector:
     matchLabels:
       app: safronov-app
@@ -14,10 +14,16 @@ spec:
       labels:
         app: safronov-app
     spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: safronov-app
       containers:
         - name: app
-          image: assist-py:latest
-          imagePullPolicy: Never
+          image: ghcr.io/safronovivan/kontorc5:748f218
           ports:
             - containerPort: 8080
           envFrom:
